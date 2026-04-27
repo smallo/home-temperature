@@ -1,28 +1,39 @@
 from rest_framework import serializers
 
-from models import Temperature, TemperatureHourly, TemperatureDaily, TemperatureMonthly, Configuration
+from temperature.models import (
+    Configuration,
+    Temperature,
+    TemperatureDaily,
+    TemperatureHourly,
+    TemperatureMonthly,
+)
 
-class TemperatureSerializer(serializers.HyperlinkedModelSerializer):
+
+class TemperatureSerializer(serializers.ModelSerializer):
     class Meta:
         model = Temperature
-        fields = ('timestamp', 'value')
+        fields = ("timestamp", "value")
 
-class TemperatureHourlySerializer(serializers.HyperlinkedModelSerializer):
+
+class TemperatureHourlySerializer(serializers.ModelSerializer):
     class Meta:
         model = TemperatureHourly
-        fields = ('hour', 'n_samples', 'sum_value', 'min_value', 'max_value')
+        fields = ("hour", "n_samples", "sum_value", "min_value", "max_value")
 
-class TemperatureDailySerializer(serializers.HyperlinkedModelSerializer):
+
+class TemperatureDailySerializer(serializers.ModelSerializer):
     class Meta:
         model = TemperatureDaily
-        fields = ('day', 'n_samples', 'sum_value', 'min_value', 'max_value')
+        fields = ("day", "n_samples", "sum_value", "min_value", "max_value")
 
-class TemperatureMonthlySerializer(serializers.HyperlinkedModelSerializer):
+
+class TemperatureMonthlySerializer(serializers.ModelSerializer):
     class Meta:
         model = TemperatureMonthly
-        fields = ('month', 'n_samples', 'sum_value', 'min_value', 'max_value')
+        fields = ("month", "n_samples", "sum_value", "min_value", "max_value")
 
-class ConfigurationSerializer(serializers.HyperlinkedModelSerializer):
+
+class ConfigurationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Configuration
-        fields = ('key', 'value')
+        fields = ("key", "value")

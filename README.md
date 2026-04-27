@@ -1,6 +1,8 @@
 Home Temperature
 ================
-Use a Raspberry Pi to read the temperature from a sensor, store it and show some graphs. Then a thermostat software is used to switch on/off a boiler, so a constant target temperature can be mantained at home.
+Use a Raspberry Pi to read the temperature from a sensor, store it and show some graphs. Thermostat logic switches a boiler relay on or off so a target temperature can be maintained.
+
+**Requirements:** Python 3.10+ (tested with Django 5.2 LTS).
 
 
 Hardware
@@ -24,88 +26,105 @@ Software
 
 Installation
 ------------
-Install MySQL DB:
+
+Install MySQL (production Pi):
+
+```shell
+sudo apt-get install mysql-server libmysqlclient-dev pkg-config python3-venv python3-pip
 ```
-sudo apt-get install mysql-server
-sudo apt-get install libmysqlclient-dev
 
-mysql -u root -p
+Create database and user:
 
-create database home_temperature;
-create user 'home'@'localhost' identified by 'temperature';
-grant all privileges on home_temperature.* TO 'home'@'localhost' identified by 'temperature';
+```shell
+sudo mysql -u root -p
+
+CREATE DATABASE home_temperature CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'home'@'localhost' IDENTIFIED BY 'temperature';
+GRANT ALL PRIVILEGES ON home_temperature.* TO 'home'@'localhost';
+FLUSH PRIVILEGES;
 ```
 
 Load 1-wire bus kernel modules:
+
 ```shell
-sudo modprobe w1_gpio 
+sudo modprobe w1_gpio
 sudo modprobe w1_therm
 ```
 
 For loading the modules at boot time:
+
 ```shell
 sudo vi /etc/modules
+# add:
 w1_gpio
 w1_therm
 ```
 
 ```shell
 sudo vi /boot/config.txt
+# add:
 dtoverlay=w1-gpio
 ```
 
+Clone and install (Pi with MySQL):
 
-Install python libraries and run the server
 ```shell
-sudo apt-get install python-pip
-sudo pip install virtualenv
-
 git clone https://github.com/smallo/home-temperature
 cd home-temperature
 
-virtualenv ./tmp/venv/home-temperature
+python3 -m venv ./tmp/venv/home-temperature
 source ./tmp/venv/home-temperature/bin/activate
-pip install -r requirements.txt 
-python manage.py syncdb
+pip install -r requirements-rpi.txt
+```
+
+Apply migrations and load configuration + one sample temperature row:
+
+```shell
+python manage.py migrate
 python manage.py loaddata temperature/fixtures/configuration.json
+```
+
+**Development on a laptop** (SQLite + mocked GPIO/sensor): install `requirements.txt` only, then:
+
+```shell
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+DJANGO_SETTINGS_MODULE=home_temperature.settings_dev python manage.py migrate
+DJANGO_SETTINGS_MODULE=home_temperature.settings_dev python manage.py loaddata temperature/fixtures/configuration.json
 ```
 
 
 Executing
 ---------
-*Live*:
-```
+
+*Production (Pi)* — GPIO usually requires root:
+
+```shell
 sudo su
 ./runserver.sh
 ./take_samples.sh
 ```
 
-Note:
-* sudo it's required by RPi.GPIO
+*Development* (SQLite + mocks):
 
-*Development environment* (sqlite instead of MySQL and uses mocks for temperature reader and GPIO):
-`python manage.py runserver --setting=home_temperature.settings_dev`
+```shell
+python manage.py runserver --settings=home_temperature.settings_dev
+```
 
-Or if you want to listen to all network interfaces:
-`python manage.py runserver 0.0.0.0:8000 --setting=home_temperature.settings_dev`
+Listen on all interfaces:
+
+```shell
+python manage.py runserver 0.0.0.0:8000 --settings=home_temperature.settings_dev
+```
 
 
 Boot scripts
 ------------
-In order to runserver and take_samples to run when the system starts up:
-
-```
-sudo su
-cp ./scripts/home-temperature-runserver /etc/init.d
-update-rc.d home-temperature-runserver defaults
-
-cp ./scripts/home-temperature-take-samples /eyc/init.d
-update-rc.d home-temperature-take-samples defaults
-```
+Init scripts under `scripts/` may need adapting for systemd on current Raspberry Pi OS.
 
 
 URLs
 ----
- - http://erio.dyndns.org/temperature
  - http://localhost:8000/temperature
  - http://localhost:8000/admin

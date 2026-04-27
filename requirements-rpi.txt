@@ -1,0 +1,2 @@
+-r requirements-mysql.txt
+RPi.GPIO>=0.7,<1
