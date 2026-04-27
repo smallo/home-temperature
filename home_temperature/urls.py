@@ -1,22 +1,13 @@
-from django.conf.urls import patterns, include, url
-
-# Uncomment the next two lines to enable the admin:
 from django.contrib import admin
-admin.autodiscover()
+from django.contrib.auth import views as auth_views
+from django.urls import include, path
 
-urlpatterns = patterns('',
-    # Examples:
-    # url(r'^$', 'home_temperature.views.home', name='home'),
-    # url(r'^home_temperature/', include('home_temperature.foo.urls')),
-
-    # Uncomment the admin/doc line below to enable admin documentation:
-    # url(r'^admin/doc/', include('django.contrib.admindocs.urls')),
-
-    # Uncomment the next line to enable the admin:
-    url(r'^admin/', include(admin.site.urls)),
-
-    url(r'^temperature/', include('temperature.urls', namespace='temperature')),
-
-    # ex: /temperature/login
-    url(r'^temperature/login/$', 'django.contrib.auth.views.login', {'template_name': 'temperature/login.html'}),
-)
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path(
+        "temperature/login/",
+        auth_views.LoginView.as_view(template_name="temperature/login.html"),
+        name="login",
+    ),
+    path("temperature/", include(("temperature.urls", "temperature"), namespace="temperature")),
+]

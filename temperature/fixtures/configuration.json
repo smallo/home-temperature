@@ -1,8 +1,9 @@
 [
-{"fields": {"value": "Off", "key": "mode"}, "model": "temperature.configuration", "pk": 1},
-{"fields": {"value": "20", "key": "target_temperature"}, "model": "temperature.configuration", "pk": 2},
-{"fields": {"value": "0.05", "key": "hysteresis_threshold"}, "model": "temperature.configuration", "pk": 3},
-{"fields": {"value": "off", "key": "heater_status"}, "model": "temperature.configuration", "pk": 4},
-{"fields": {"key": "mode_settings_autoswitchoff_time", "value": "00:00"}, "model": "temperature.configuration", "pk": 5},
-{"fields": {"key": "mode_settings_autoswitchoff_datetime", "value": "2015-01-22T00:00Z"}, "model": "temperature.configuration", "pk": 6}
+  {"pk": 1, "model": "temperature.configuration", "fields": {"value": "Off", "key": "mode"}},
+  {"pk": 2, "model": "temperature.configuration", "fields": {"value": "20", "key": "target_temperature"}},
+  {"pk": 3, "model": "temperature.configuration", "fields": {"value": "0.05", "key": "hysteresis_threshold"}},
+  {"pk": 4, "model": "temperature.configuration", "fields": {"value": "off", "key": "heater_status"}},
+  {"pk": 5, "model": "temperature.configuration", "fields": {"key": "mode_settings_autoswitchoff_time", "value": "00:00"}},
+  {"pk": 6, "model": "temperature.configuration", "fields": {"key": "mode_settings_autoswitchoff_datetime", "value": "2015-01-22T00:00Z"}},
+  {"pk": 1, "model": "temperature.temperature", "fields": {"timestamp": "2026-04-01T12:00:00Z", "value": 20.0}}
 ]
